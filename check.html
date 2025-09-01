@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบเช็กชื่อนักเรียน</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Sarabun', sans-serif; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+
+    <!-- หน้าเลือกชั้นเรียน -->
+    <div id="classSelection" class="container mx-auto px-3 py-4">
+        <div class="text-center mb-6">
+            <h1 class="text-2xl md:text-4xl font-bold text-indigo-800 mb-2">ระบบเช็กชื่อนักเรียน</h1>
+            <p class="text-gray-600 text-sm md:text-lg">เลือกชั้นเรียนที่ต้องการเช็กชื่อ</p>
+        </div>
+        
+        <div class="max-w-4xl mx-auto">
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-6 mb-6">
+                <div class="class-card bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer transform hover:scale-105" onclick="selectClass('ป.1')">
+                    <div class="p-3 md:p-6 text-center">
+                        <div class="text-3xl md:text-5xl mb-2 md:mb-4">📚</div>
+                        <h3 class="text-lg md:text-2xl font-semibold text-indigo-700">ป.1</h3>
+                        <p class="text-gray-500 mt-1 md:mt-2 text-xs md:text-base">ประถมศึกษาปีที่ 1</p>
+                    </div>
+                </div>
+                
+                <div class="class-card bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer transform hover:scale-105" onclick="selectClass('ป.2')">
+                    <div class="p-3 md:p-6 text-center">
+                        <div class="text-3xl md:text-5xl mb-2 md:mb-4">📖</div>
+                        <h3 class="text-lg md:text-2xl font-semibold text-indigo-700">ป.2</h3>
+                        <p class="text-gray-500 mt-1 md:mt-2 text-xs md:text-base">ประถมศึกษาปีที่ 2</p>
+                    </div>
+                </div>
+                
+                <div class="class-card bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer transform hover:scale-105" onclick="selectClass('ป.3')">
+                    <div class="p-3 md:p-6 text-center">
+                        <div class="text-3xl md:text-5xl mb-2 md:mb-4">📝</div>
+                        <h3 class="text-lg md:text-2xl font-semibold text-indigo-700">ป.3</h3>
+                        <p class="text-gray-500 mt-1 md:mt-2 text-xs md:text-base">ประถมศึกษาปีที่ 3</p>
+                    </div>
+                </div>
+                
+                <div class="class-card bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer transform hover:scale-105" onclick="selectClass('ป.4')">
+                    <div class="p-3 md:p-6 text-center">
+                        <div class="text-3xl md:text-5xl mb-2 md:mb-4">🎓</div>
+                        <h3 class="text-lg md:text-2xl font-semibold text-indigo-700">ป.4</h3>
+                        <p class="text-gray-500 mt-1 md:mt-2 text-xs md:text-base">ประถมศึกษาปีที่ 4</p>
+                    </div>
+                </div>
+                
+                <div class="class-card bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer transform hover:scale-105" onclick="selectClass('ป.5')">
+                    <div class="p-3 md:p-6 text-center">
+                        <div class="text-3xl md:text-5xl mb-2 md:mb-4">🏆</div>
+                        <h3 class="text-lg md:text-2xl font-semibold text-indigo-700">ป.5</h3>
+                        <p class="text-gray-500 mt-1 md:mt-2 text-xs md:text-base">ประถมศึกษาปีที่ 5</p>
+                    </div>
+                </div>
+                
+                <div class="class-card bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer transform hover:scale-105" onclick="selectClass('ป.6')">
+                    <div class="p-3 md:p-6 text-center">
+                        <div class="text-3xl md:text-5xl mb-2 md:mb-4">🎯</div>
+                        <h3 class="text-lg md:text-2xl font-semibold text-indigo-700">ป.6</h3>
+                        <p class="text-gray-500 mt-1 md:mt-2 text-xs md:text-base">ประถมศึกษาปีที่ 6</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- หน้าเช็กชื่อนักเรียน -->
+    <div id="attendanceCheck" class="container mx-auto px-3 py-4 hidden">
+        <div class="text-center mb-6">
+            <h1 class="text-xl md:text-3xl font-bold text-indigo-800 mb-2">เช็กชื่อนักเรียน</h1>
+            <p class="text-gray-600 text-sm md:text-lg">ชั้น <span id="selectedClass" class="font-semibold text-indigo-600"></span></p>
+            <p class="text-gray-500 text-xs md:text-base">วันที่: <span id="currentDate"></span></p>
+        </div>
+        
+        <div class="max-w-6xl mx-auto">
+            <div id="studentList" class="space-y-3 mb-6">
+                <!-- รายชื่อนักเรียนจะแสดงที่นี่ -->
+            </div>
+            
+            <div class="text-center space-y-3 md:space-y-0 md:space-x-4">
+                <div class="flex flex-col md:flex-row gap-3 md:gap-4 justify-center">
+                    <button onclick="saveToGoogleSheets()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 md:py-3 px-4 md:px-8 rounded-lg shadow-lg transition-colors duration-300 text-sm md:text-base">
+                        💾 บันทึกลง Google Sheets
+                    </button>
+                    <button onclick="showSummary()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 md:py-3 px-4 md:px-8 rounded-lg shadow-lg transition-colors duration-300 text-sm md:text-base">
+                        ดูสรุปผลการเข้าเรียน
+                    </button>
+                    <button onclick="showClassSelection()" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold py-2 md:py-3 px-4 md:px-8 rounded-lg shadow-lg transition-colors duration-300 text-sm md:text-base">
+                        กลับหน้าแรก
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- หน้าสรุปผลการเข้าเรียน -->
+    <div id="summary" class="container mx-auto px-3 py-4 hidden">
+        <div class="text-center mb-6">
+            <h1 class="text-xl md:text-3xl font-bold text-indigo-800 mb-2">สรุปผลการเข้าเรียน</h1>
+            <p class="text-gray-600 text-sm md:text-lg">ชั้น <span id="summaryClass" class="font-semibold text-indigo-600"></span></p>
+            <p class="text-gray-500 text-xs md:text-base">วันที่: <span id="summaryDate"></span></p>
+        </div>
+        
+        <div class="max-w-4xl mx-auto">
+            <div class="bg-white rounded-lg shadow-lg p-4 md:p-8 mb-6">
+                <div id="summaryReport" class="text-sm md:text-lg leading-relaxed">
+                    <!-- สรุปรายงานจะแสดงที่นี่ -->
+                </div>
+            </div>
+            
+            <div class="text-center">
+                <div class="flex flex-col md:flex-row gap-3 md:gap-4 justify-center">
+                    <button onclick="copySummaryText()" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 md:py-3 px-4 md:px-8 rounded-lg shadow-lg transition-colors duration-300 text-sm md:text-base">
+                        📋 คัดลอกข้อความสรุป
+                    </button>
+                    <button onclick="goBackToAttendance()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 md:py-3 px-4 md:px-8 rounded-lg shadow-lg transition-colors duration-300 text-sm md:text-base">
+                        กลับไปเช็กชื่อ
+                    </button>
+                    <button onclick="showClassSelection()" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold py-2 md:py-3 px-4 md:px-8 rounded-lg shadow-lg transition-colors duration-300 text-sm md:text-base">
+                        กลับหน้าแรก
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ข้อมูลนักเรียนตัวอย่าง
+        const studentsData = {
+            'ป.1': [
+                { id: 1, name: 'น.ส.สมใจ ใจดี', avatar: '👧', gender: 'female' },
+                { id: 2, name: 'น.ส.มาลี สวยงาม', avatar: '👧', gender: 'female' },
+                { id: 3, name: 'น.ส.นิดา น่ารัก', avatar: '👧', gender: 'female' },
+                { id: 4, name: 'นายสมชาย ขยัน', avatar: '👦', gender: 'male' },
+                { id: 5, name: 'นายธนา เก่ง', avatar: '👦', gender: 'male' },
+                { id: 6, name: 'นายปิติ ดี', avatar: '👦', gender: 'male' }
+            ],
+            'ป.2': [
+                { id: 7, name: 'เด็กชายกันทรากร พิมสวรรค์', avatar: '👦', gender: 'male' },
+                { id: 8, name: 'เด็กชายโชติพัฒน์ พานทอง', avatar: '👦', gender: 'male' },
+                { id: 9, name: 'เด็กชายทัศนัย เรืองเดช', avatar: '👦', gender: 'male' },
+                { id: 10, name: 'เด็กชายธนเดช คงจีน', avatar: '👦', gender: 'male' },
+                { id: 11, name: 'เด็กหญิงจิรัญญา โรจน์วิริยกุล', avatar: '👧', gender: 'female' },
+                { id: 12, name: 'เด็กหญิงอัญญา สุวรรณชัย', avatar: '👧', gender: 'female' },
+                { id: 13, name: 'เด็กหญิงเพ็ชรสมัย แก้วสีดา', avatar: '👧', gender: 'female' },
+                { id: 14, name: 'เด็กชายตะวัน -', avatar: '👦', gender: 'male' },
+                { id: 15, name: 'เด็กหญิงจูลาย -', avatar: '👧', gender: 'female' },
+                { id: 16, name: 'เด็กหญิงชลธิชา ประเสริญสังข์', avatar: '👧', gender: 'female' }
+            ],
+            'ป.3': [
+                { id: 17, name: 'เด็กหญิงปริญณภัทร เสมขำ', avatar: '👧', gender: 'female' },
+                { id: 18, name: 'เด็กหญิงมนัสนันท์ บุญมี', avatar: '👧', gender: 'female' },
+                { id: 19, name: 'เด็กชายปัณณทัต จั่นบางม่วง', avatar: '👦', gender: 'male' },
+                { id: 20, name: 'เด็กหญิงกนกรดา ทรัพย์ชิต', avatar: '👧', gender: 'female' },
+                { id: 21, name: 'เด็กหญิงพลอยลลินณ์ ลายมิน', avatar: '👧', gender: 'female' },
+                { id: 22, name: 'เด็กชายอิศวรา สียางนอก', avatar: '👦', gender: 'male' },
+                { id: 23, name: 'เด็กหญิงแนท', avatar: '👧', gender: 'female' }
+            ],
+            'ป.4': [
+                { id: 19, name: 'เด็กชายนัธทวัฒน์ เถื่อนสุวรรณ', avatar: '👦', gender: 'male' },
+                { id: 20, name: 'เด็กชายปฐมพงษ์ บุญชอบ', avatar: '👦', gender: 'male' },
+                { id: 21, name: 'เด็กหญิงปริญฉัตร ใจอดทน', avatar: '👧', gender: 'female' },
+                { id: 22, name: 'เด็กชายอธิวัฒน์ กลิ่นเกษร', avatar: '👦', gender: 'male' },
+                { id: 23, name: 'เด็กชายจิตติพัฒน์ ขันธทัต', avatar: '👦', gender: 'male' },
+                { id: 24, name: 'เด็กชายจิตติพัฒน์ สาคร', avatar: '👦', gender: 'male' },
+                { id: 25, name: 'เด็กหญิงธนากรณ์ สาคร', avatar: '👧', gender: 'female' },
+                { id: 26, name: 'เด็กหญิงพัทธ์ธีรา บุญชอบ', avatar: '👧', gender: 'female' },
+                { id: 27, name: 'เด็กหญิงเพชรไพลิน ลายมิน', avatar: '👧', gender: 'female' },
+                { id: 28, name: 'เด็กหญิงปัณฑิตา ศักดาฤทธิ์เดช', avatar: '👧', gender: 'female' },
+                { id: 29, name: 'เด็กหญิงภรณ์ชนกห์ ทินสมุทร', avatar: '👧', gender: 'female' },
+                { id: 30, name: 'เด็กหญิงวลัญญา ทรงเดช', avatar: '👧', gender: 'female' },
+                { id: 31, name: 'เด็กชายวัชรพงษ์ เพ็ชรน้ำเงิน', avatar: '👦', gender: 'male' },
+                { id: 32, name: 'เด็กชายพัสกร คล้ายสอน', avatar: '👦', gender: 'male' },
+                { id: 33, name: 'เด็กชายถิระวัฒน์ สอนแสน', avatar: '👦', gender: 'male' },
+                { id: 34, name: 'เด็กชายจิรายุ ยิ้มไทร', avatar: '👦', gender: 'male' }
+            ],
+            'ป.5': [
+                { id: 35, name: 'เด็กหญิงพรทิพย์ ภูมิพันธุ์', avatar: '👧', gender: 'female' },
+                { id: 36, name: 'เด็กหญิงประภัสสร เลี่ยมอยู่', avatar: '👧', gender: 'female' },
+                { id: 37, name: 'เด็กชายพีรพล ประดิษฐ์กิจกุล', avatar: '👦', gender: 'male' },
+                { id: 38, name: 'เด็กชายเตชิต เลี่ยมอยู่', avatar: '👦', gender: 'male' },
+                { id: 39, name: 'เด็กชายอนาวิล สมุดจาง', avatar: '👦', gender: 'male' },
+                { id: 40, name: 'เด็กหญิงอภิญญา ไหมสินงาม', avatar: '👧', gender: 'female' },
+                { id: 41, name: 'เด็กชายปรัชญากุล คำพิทักษ์', avatar: '👦', gender: 'male' },
+                { id: 42, name: 'เด็กชายธนกร ด่านกลาง', avatar: '👦', gender: 'male' },
+                { id: 43, name: 'เด็กหญิงนราทิพย์ เชิญผึ้ง', avatar: '👧', gender: 'female' },
+                { id: 44, name: 'เด็กชายภัควัฒน์ ฮวบดี', avatar: '👦', gender: 'male' },
+                { id: 45, name: 'เด็กหญิงพรนัชชา ทองสุขดี', avatar: '👧', gender: 'female' },
+                { id: 46, name: 'เด็กชายภาณุวัตน์ วงค์เครือวัลย์', avatar: '👦', gender: 'male' },
+                { id: 47, name: 'เด็กหญิงบุญใหม่ แก้วสีดา', avatar: '👧', gender: 'female' }
+            ],
+            'ป.6': [
+                { id: 48, name: 'เด็กชายธนวันต์ ศรีทับทิม', avatar: '👦', gender: 'male' },
+                { id: 49, name: 'เด็กหญิงวิชญาพร ปุจำปา', avatar: '👧', gender: 'female' },
+                { id: 50, name: 'เด็กชายพัชรกฤษฏิ์ สะอาด', avatar: '👦', gender: 'male' },
+                { id: 51, name: 'เด็กหญิงธัญญามาศ ไหมสินงาม', avatar: '👧', gender: 'female' },
+                { id: 52, name: 'เด็กชายชยางกูร ประดิษฐ์กิจกุล', avatar: '👦', gender: 'male' },
+                { id: 53, name: 'เด็กชายฑนัชชัย ทรัพย์ชิต', avatar: '👦', gender: 'male' },
+                { id: 54, name: 'เด็กชายธนกร อ้นสืบสาย', avatar: '👦', gender: 'male' },
+                { id: 55, name: 'เด็กชายปาราเมศ สวัสดิ์ชัย', avatar: '👦', gender: 'male' },
+                { id: 56, name: 'เด็กชายรณชัย เลี่ยมอยู่', avatar: '👦', gender: 'male' },
+                { id: 57, name: 'เด็กหญิงอินตรา อ้นสืบสาย', avatar: '👧', gender: 'female' },
+                { id: 58, name: 'เด็กชายนิพัทธ์ ทรัพย์ประเทือง', avatar: '👦', gender: 'male' },
+                { id: 59, name: 'เด็กหญิงธัญญรัตน์ ศรีคำ', avatar: '👧', gender: 'female' },
+                { id: 60, name: 'เด็กหญิงมิณฑิตา แตงคำ', avatar: '👧', gender: 'female' },
+                { id: 61, name: 'เด็กหญิงณัฐชา เส็งสืบผล', avatar: '👧', gender: 'female' }
+            ]
+        };
+
+        let currentClass = '';
+        let attendance = {};
+
+        // URL ของ Google Apps Script
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzEvrWKS201IXyBpDMV7dOr-8-41TOUNHlgL1pcD7me2wB0FkCi-1bseqDxPXNwD6QlsQ/exec';
+
+        // ฟังก์ชันบันทึกข้อมูลลง Google Sheets ด้วย JSONP
+        async function saveToGoogleSheets() {
+            try {
+                // ตรวจสอบว่ามีข้อมูลการเช็กชื่อหรือไม่
+                const students = studentsData[currentClass] || [];
+                if (students.length === 0) {
+                    await Swal.fire({
+                        icon: 'warning',
+                        title: 'ไม่มีข้อมูลนักเรียน',
+                        text: 'ไม่พบข้อมูลนักเรียนในชั้นนี้',
+                        confirmButtonText: 'ตกลง'
+                    });
+                    return;
+                }
+
+                // แสดง Loading
+                Swal.fire({
+                    title: 'กำลังบันทึกข้อมูล...',
+                    text: 'กรุณารอสักครู่',
+                    icon: 'info',
+                    allowOutsideClick: false,
+                    showConfirmButton: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+
+                // เตรียมข้อมูลสำหรับส่ง
+                const today = new Date();
+                const dateString = today.toLocaleDateString('th-TH', { 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric',
+                    weekday: 'long'
+                });
+
+                // สร้างข้อมูลการเช็กชื่อ
+                const attendanceData = students.map(student => {
+                    const studentAttendance = attendance[student.id];
+                    let status = 'มาเรียน';
+                    let reason = '';
+                    
+                    if (studentAttendance?.status === false) {
+                        status = 'ไม่มาเรียน';
+                        reason = studentAttendance.reason || 'ขาด';
+                    }
+                    
+                    return {
+                        date: dateString,
+                        dateKey: today.toISOString().split('T')[0],
+                        class: currentClass,
+                        studentId: student.id,
+                        studentName: student.name,
+                        gender: student.gender === 'male' ? 'ชาย' : 'หญิง',
+                        status: status,
+                        reason: reason,
+                        timestamp: new Date().toISOString()
+                    };
+                });
+
+                // สร้างข้อมูลสรุป
+                const summary = generateSummaryData(students);
+
+                const payload = {
+                    action: 'saveAttendance',
+                    data: {
+                        attendance: attendanceData,
+                        summary: summary
+                    }
+                };
+
+                // ส่งข้อมูลผ่าน JSONP
+                const response = await sendToGoogleSheetsJSONP(payload);
+
+                // แสดงข้อความสำเร็จ
+                await Swal.fire({
+                    icon: 'success',
+                    title: 'บันทึกสำเร็จ!',
+                    text: `บันทึกข้อมูลการเช็กชื่อชั้น ${currentClass} เรียบร้อยแล้ว`,
+                    confirmButtonText: 'ตกลง',
+                    timer: 3000,
+                    timerProgressBar: true
+                });
+
+            } catch (error) {
+                console.error('Error saving to Google Sheets:', error);
+                
+                await Swal.fire({
+                    icon: 'error',
+                    title: 'บันทึกล้มเหลว',
+                    text: 'ไม่สามารถบันทึกข้อมูลได้ กรุณาลองใหม่อีกครั้ง',
+                    confirmButtonText: 'ตกลง'
+                });
+            }
+        }
+
+        // ฟังก์ชันส่งข้อมูลผ่าน JSONP
+        function sendToGoogleSheetsJSONP(payload) {
+            return new Promise((resolve, reject) => {
+                // สร้าง callback function name ที่ไม่ซ้ำ
+                const callbackName = 'jsonp_callback_' + Math.round(100000 * Math.random());
+                
+                // สร้าง URL พร้อม parameters
+                const params = new URLSearchParams({
+                    callback: callbackName,
+                    data: JSON.stringify(payload)
+                });
+                
+                const url = `${GOOGLE_SCRIPT_URL}?${params.toString()}`;
+                
+                // สร้าง callback function
+                window[callbackName] = function(response) {
+                    // ลบ script tag และ callback function
+                    document.head.removeChild(script);
+                    delete window[callbackName];
+                    
+                    if (response && response.success) {
+                        resolve(response);
+                    } else {
+                        reject(new Error(response?.error || 'Unknown error'));
+                    }
+                };
+                
+                // สร้าง script tag สำหรับ JSONP
+                const script = document.createElement('script');
+                script.src = url;
+                script.onerror = function() {
+                    document.head.removeChild(script);
+                    delete window[callbackName];
+                    reject(new Error('Network error or CORS issue'));
+                };
+                
+                // เพิ่ม timeout
+                setTimeout(() => {
+                    if (window[callbackName]) {
+                        document.head.removeChild(script);
+                        delete window[callbackName];
+                        reject(new Error('Request timeout'));
+                    }
+                }, 30000); // 30 วินาที
+                
+                document.head.appendChild(script);
+            });
+        }
+
+        // ฟังก์ชันสร้างข้อมูลสรุป
+        function generateSummaryData(students) {
+            const maleStudents = students.filter(s => s.gender === 'male');
+            const femaleStudents = students.filter(s => s.gender === 'female');
+            
+            const malePresentCount = maleStudents.filter(s => attendance[s.id]?.status !== false).length;
+            const maleAbsentCount = maleStudents.filter(s => attendance[s.id]?.status === false).length;
+            const femalePresentCount = femaleStudents.filter(s => attendance[s.id]?.status !== false).length;
+            const femaleAbsentCount = femaleStudents.filter(s => attendance[s.id]?.status === false).length;
+            
+            const totalStudents = students.length;
+            const totalPresent = malePresentCount + femalePresentCount;
+            const totalAbsent = maleAbsentCount + femaleAbsentCount;
+            
+            // นับตามเหตุผล
+            const absentByReason = {
+                'ลา': students.filter(s => attendance[s.id]?.status === false && attendance[s.id]?.reason === 'ลา').length,
+                'ป่วย': students.filter(s => attendance[s.id]?.status === false && attendance[s.id]?.reason === 'ป่วย').length,
+                'ขาด': students.filter(s => attendance[s.id]?.status === false && (!attendance[s.id]?.reason || attendance[s.id]?.reason === 'ขาด')).length
+            };
+            
+            return {
+                class: currentClass,
+                date: new Date().toLocaleDateString('th-TH'),
+                totalStudents: totalStudents,
+                totalPresent: totalPresent,
+                totalAbsent: totalAbsent,
+                maleTotal: maleStudents.length,
+                malePresent: malePresentCount,
+                maleAbsent: maleAbsentCount,
+                femaleTotal: femaleStudents.length,
+                femalePresent: femalePresentCount,
+                femaleAbsent: femaleAbsentCount,
+                absentLa: absentByReason['ลา'],
+                absentSick: absentByReason['ป่วย'],
+                absentMissing: absentByReason['ขาด'],
+                attendanceRate: totalStudents > 0 ? Math.round((totalPresent/totalStudents)*100) : 0
+            };
+        }
+
+        // แสดงวันที่ปัจจุบัน
+        function updateDate() {
+            const today = new Date();
+            const options = { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                weekday: 'long'
+            };
+            const dateString = today.toLocaleDateString('th-TH', options);
+            document.getElementById('currentDate').textContent = dateString;
+            document.getElementById('summaryDate').textContent = dateString;
+        }
+
+        // ฟังก์ชันแสดงหน้าต่างๆ
+        function showPage(pageId) {
+            const pages = ['classSelection', 'attendanceCheck', 'summary'];
+            pages.forEach(page => {
+                document.getElementById(page).classList.add('hidden');
+            });
+            document.getElementById(pageId).classList.remove('hidden');
+        }
+
+        function showClassSelection() {
+            showPage('classSelection');
+        }
+
+        // เลือกชั้นเรียน
+        function selectClass(className) {
+            currentClass = className;
+            document.getElementById('selectedClass').textContent = className;
+            document.getElementById('summaryClass').textContent = className;
+            
+            // รีเซ็ตข้อมูลการเช็กชื่อ
+            attendance = {};
+            const students = studentsData[currentClass] || [];
+            students.forEach(student => {
+                attendance[student.id] = null; // null = ยังไม่เช็ก
+            });
+            
+            showAttendancePage();
+            updateDate();
+        }
+
+        // แสดงหน้าเช็กชื่อ
+        function showAttendancePage() {
+            showPage('attendanceCheck');
+            renderStudentList();
+        }
+
+        // สร้างรายชื่อนักเรียน
+        function renderStudentList() {
+            const studentList = document.getElementById('studentList');
+            const students = studentsData[currentClass] || [];
+            
+            if (students.length === 0) {
+                studentList.innerHTML = '<div class="text-center text-gray-500">ไม่มีนักเรียนในชั้นนี้</div>';
+                return;
+            }
+            
+            studentList.innerHTML = students.map(student => `
+                <div class="bg-white rounded-lg shadow-lg p-3 md:p-4 transition-all duration-300">
+                    <div class="flex items-center justify-between">
+                        <!-- ข้อมูลนักเรียน -->
+                        <div class="flex items-center flex-1">
+                            <div class="w-16 h-16 md:w-20 md:h-20 rounded-full overflow-hidden border-2 border-gray-200 flex items-center justify-center bg-gray-100 mr-4">
+                                <span class="text-2xl md:text-3xl">${student.avatar}</span>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="text-sm md:text-lg font-semibold text-gray-800">${student.name}</h3>
+                                <p class="text-xs md:text-sm text-gray-500">${student.gender === 'male' ? 'ชาย' : 'หญิง'}</p>
+                                ${attendance[student.id]?.status === false ? `
+                                    <span class="text-xs px-2 py-1 rounded-full ${getReasonBadgeColor(attendance[student.id]?.reason)} inline-block mt-1">
+                                        ${attendance[student.id]?.reason || 'ขาด'}
+                                    </span>
+                                ` : ''}
+                            </div>
+                        </div>
+                        
+                        <!-- ปุ่มเช็กชื่อ -->
+                        <div class="flex space-x-2 ml-3">
+                            <button onclick="markAttendance(${student.id}, true)" 
+                                    class="attendance-btn ${attendance[student.id]?.status === true ? 'bg-green-500' : 'bg-gray-200'} 
+                                           hover:bg-green-400 text-white font-bold p-2 md:p-3 rounded-full transition-colors duration-300 shadow-lg">
+                                <svg class="w-4 h-4 md:w-5 md:h-5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                </svg>
+                            </button>
+                            
+                            <button onclick="markAttendance(${student.id}, false)" 
+                                    class="attendance-btn ${attendance[student.id]?.status === false ? getAbsentButtonColor(attendance[student.id]?.reason) : 'bg-gray-200'} 
+                                           hover:bg-red-400 text-white font-bold p-2 md:p-3 rounded-full transition-colors duration-300 shadow-lg">
+                                ${attendance[student.id]?.status === false ? getAbsentIcon(attendance[student.id]?.reason) : `
+                                    <svg class="w-4 h-4 md:w-5 md:h-5" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                                    </svg>
+                                `}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // เช็กชื่อนักเรียน
+        function markAttendance(studentId, isPresent) {
+            if (isPresent) {
+                attendance[studentId] = { status: true };
+            } else {
+                // แสดงตัวเลือกเหตุผลที่ไม่มา
+                showAbsentReasonModal(studentId);
+                return; // ออกจากฟังก์ชันเพื่อรอการเลือกเหตุผล
+            }
+            
+            renderStudentList();
+        }
+
+        // แสดงหน้าต่างเลือกเหตุผลที่ไม่มา
+        function showAbsentReasonModal(studentId) {
+            const student = studentsData[currentClass].find(s => s.id === studentId);
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+                    <h3 class="text-lg font-semibold mb-4 text-center">เลือกเหตุผลที่ไม่มาเรียน</h3>
+                    <p class="text-center mb-4 text-gray-600">${student.name}</p>
+                    
+                    <div class="space-y-3">
+                        <button onclick="setAbsentReason(${studentId}, 'ลา', this)" class="w-full bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-3 px-4 rounded-lg transition-colors duration-300">
+                            📝 ลา
+                        </button>
+                        <button onclick="setAbsentReason(${studentId}, 'ป่วย', this)" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 px-4 rounded-lg transition-colors duration-300">
+                            🤒 ป่วย
+                        </button>
+                        <button onclick="setAbsentReason(${studentId}, 'ขาด', this)" class="w-full bg-red-500 hover:bg-red-600 text-white font-semibold py-3 px-4 rounded-lg transition-colors duration-300">
+                            ❌ ขาด
+                        </button>
+                        <button onclick="closeAbsentModal()" class="w-full bg-gray-500 hover:bg-gray-600 text-white font-semibold py-3 px-4 rounded-lg transition-colors duration-300">
+                            ยกเลิก
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        // ตั้งค่าเหตุผลที่ไม่มา
+        function setAbsentReason(studentId, reason, button) {
+            attendance[studentId] = { status: false, reason: reason };
+            closeAbsentModal();
+            renderStudentList();
+        }
+
+        // ปิดหน้าต่างเลือกเหตุผล
+        function closeAbsentModal() {
+            const modal = document.querySelector('.fixed.inset-0');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        // ฟังก์ชันสำหรับสีปุ่มตามเหตุผล
+        function getAbsentButtonColor(reason) {
+            switch(reason) {
+                case 'ลา': return 'bg-yellow-500';
+                case 'ป่วย': return 'bg-orange-500';
+                case 'ขาด': return 'bg-red-500';
+                default: return 'bg-red-500';
+            }
+        }
+
+        // ฟังก์ชันสำหรับไอคอนตามเหตุผล
+        function getAbsentIcon(reason) {
+            switch(reason) {
+                case 'ลา': return '<span class="text-sm md:text-lg">📝</span>';
+                case 'ป่วย': return '<span class="text-sm md:text-lg">🤒</span>';
+                case 'ขาด': return '<span class="text-sm md:text-lg">❌</span>';
+                default: return '<span class="text-sm md:text-lg">❌</span>';
+            }
+        }
+
+        // ฟังก์ชันสำหรับสี badge ตามเหตุผล
+        function getReasonBadgeColor(reason) {
+            switch(reason) {
+                case 'ลา': return 'bg-yellow-100 text-yellow-800';
+                case 'ป่วย': return 'bg-orange-100 text-orange-800';
+                case 'ขาด': return 'bg-red-100 text-red-800';
+                default: return 'bg-red-100 text-red-800';
+            }
+        }
+
+        // แสดงหน้าสรุป
+        function showSummary() {
+            const students = studentsData[currentClass] || [];
+            
+            // แยกนักเรียนตามเพศ
+            const maleStudents = students.filter(s => s.gender === 'male');
+            const femaleStudents = students.filter(s => s.gender === 'female');
+            
+            // นับจำนวนที่มาเรียนและขาดเรียน (ถ้าไม่เลือก ให้ถือว่ามาเรียน)
+            const malePresentCount = maleStudents.filter(s => attendance[s.id]?.status !== false).length;
+            const maleAbsentCount = maleStudents.filter(s => attendance[s.id]?.status === false).length;
+            const femalePresentCount = femaleStudents.filter(s => attendance[s.id]?.status !== false).length;
+            const femaleAbsentCount = femaleStudents.filter(s => attendance[s.id]?.status === false).length;
+            
+            // รายชื่อที่ขาดแยกตามเหตุผล
+            const maleAbsentList = maleStudents.filter(s => attendance[s.id]?.status === false);
+            const femaleAbsentList = femaleStudents.filter(s => attendance[s.id]?.status === false);
+            
+            // แยกตามเหตุผล
+            const maleAbsentByReason = {
+                'ลา': maleAbsentList.filter(s => attendance[s.id]?.reason === 'ลา'),
+                'ป่วย': maleAbsentList.filter(s => attendance[s.id]?.reason === 'ป่วย'),
+                'ขาด': maleAbsentList.filter(s => !attendance[s.id]?.reason || attendance[s.id]?.reason === 'ขาด')
+            };
+            
+            const femaleAbsentByReason = {
+                'ลา': femaleAbsentList.filter(s => attendance[s.id]?.reason === 'ลา'),
+                'ป่วย': femaleAbsentList.filter(s => attendance[s.id]?.reason === 'ป่วย'),
+                'ขาด': femaleAbsentList.filter(s => !attendance[s.id]?.reason || attendance[s.id]?.reason === 'ขาด')
+            };
+            
+            // สรุปรวม
+            const totalStudents = students.length;
+            const totalPresent = malePresentCount + femalePresentCount;
+            const totalAbsent = maleAbsentCount + femaleAbsentCount;
+            
+            const summaryHTML = `
+                <div class="space-y-4">
+                    <h3 class="text-xl font-bold text-indigo-800 mb-4">📊 สรุปการเข้าเรียน</h3>
+                    
+                    <p class="text-lg"><strong>ชั้น ${currentClass} มีนักเรียนทั้งหมด ${totalStudents} คน</strong></p>
+                    
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <h4 class="font-semibold text-blue-800 mb-2">👦 นักเรียนชาย</h4>
+                        <p>นักเรียนชาย ${maleStudents.length} คน มาเรียน ${malePresentCount} คน ไม่มาเรียน ${maleAbsentCount} คน</p>
+                        ${maleAbsentCount > 0 ? `
+                            <div class="mt-3 space-y-2">
+                                ${maleAbsentByReason['ลา'].length > 0 ? `
+                                    <div class="bg-yellow-100 p-2 rounded">
+                                        <p class="font-medium text-yellow-800">📝 ลา (${maleAbsentByReason['ลา'].length} คน):</p>
+                                        <p class="text-yellow-700 ml-4">${maleAbsentByReason['ลา'].map(s => s.name).join(', ')}</p>
+                                    </div>
+                                ` : ''}
+                                ${maleAbsentByReason['ป่วย'].length > 0 ? `
+                                    <div class="bg-orange-100 p-2 rounded">
+                                        <p class="font-medium text-orange-800">🤒 ป่วย (${maleAbsentByReason['ป่วย'].length} คน):</p>
+                                        <p class="text-orange-700 ml-4">${maleAbsentByReason['ป่วย'].map(s => s.name).join(', ')}</p>
+                                    </div>
+                                ` : ''}
+                                ${maleAbsentByReason['ขาด'].length > 0 ? `
+                                    <div class="bg-red-100 p-2 rounded">
+                                        <p class="font-medium text-red-800">❌ ขาด (${maleAbsentByReason['ขาด'].length} คน):</p>
+                                        <p class="text-red-700 ml-4">${maleAbsentByReason['ขาด'].map(s => s.name).join(', ')}</p>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        ` : '<p class="text-green-600 mt-2">✅ นักเรียนชายมาครบทุกคน</p>'}
+                    </div>
+                    
+                    <div class="bg-pink-50 p-4 rounded-lg">
+                        <h4 class="font-semibold text-pink-800 mb-2">👧 นักเรียนหญิง</h4>
+                        <p>นักเรียนหญิง ${femaleStudents.length} คน มาเรียน ${femalePresentCount} คน ไม่มาเรียน ${femaleAbsentCount} คน</p>
+                        ${femaleAbsentCount > 0 ? `
+                            <div class="mt-3 space-y-2">
+                                ${femaleAbsentByReason['ลา'].length > 0 ? `
+                                    <div class="bg-yellow-100 p-2 rounded">
+                                        <p class="font-medium text-yellow-800">📝 ลา (${femaleAbsentByReason['ลา'].length} คน):</p>
+                                        <p class="text-yellow-700 ml-4">${femaleAbsentByReason['ลา'].map(s => s.name).join(', ')}</p>
+                                    </div>
+                                ` : ''}
+                                ${femaleAbsentByReason['ป่วย'].length > 0 ? `
+                                    <div class="bg-orange-100 p-2 rounded">
+                                        <p class="font-medium text-orange-800">🤒 ป่วย (${femaleAbsentByReason['ป่วย'].length} คน):</p>
+                                        <p class="text-orange-700 ml-4">${femaleAbsentByReason['ป่วย'].map(s => s.name).join(', ')}</p>
+                                    </div>
+                                ` : ''}
+                                ${femaleAbsentByReason['ขาด'].length > 0 ? `
+                                    <div class="bg-red-100 p-2 rounded">
+                                        <p class="font-medium text-red-800">❌ ขาด (${femaleAbsentByReason['ขาด'].length} คน):</p>
+                                        <p class="text-red-700 ml-4">${femaleAbsentByReason['ขาด'].map(s => s.name).join(', ')}</p>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        ` : '<p class="text-green-600 mt-2">✅ นักเรียนหญิงมาครบทุกคน</p>'}
+                    </div>
+                    
+                    <div class="bg-gray-100 p-4 rounded-lg border-l-4 border-indigo-500">
+                        <h4 class="font-bold text-gray-800 mb-2">📋 สรุป</h4>
+                        <p class="text-lg"><strong>ชั้น ${currentClass}</strong></p>
+                        <p class="text-lg"><strong>ป่วย ${(maleAbsentByReason['ป่วย'].length + femaleAbsentByReason['ป่วย'].length)} คน ขาด ${(maleAbsentByReason['ขาด'].length + femaleAbsentByReason['ขาด'].length)} คน ลา ${(maleAbsentByReason['ลา'].length + femaleAbsentByReason['ลา'].length)} คน</strong></p>
+                        <p class="text-lg"><strong>รวมไม่มาเรียน ${totalAbsent} คน</strong></p>
+                        <p class="text-lg"><strong>ชายมาเรียน ${malePresentCount} คน หญิงมาเรียน ${femalePresentCount} คน</strong></p>
+                        <p class="text-lg"><strong>รวมมาเรียน ${totalPresent} คน</strong></p>
+                        <div class="mt-2 flex flex-wrap gap-2">
+                            <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">
+                                👦 ชายมาเรียน: ${malePresentCount} คน
+                            </span>
+                            <span class="bg-pink-100 text-pink-800 px-3 py-1 rounded-full text-sm">
+                                👧 หญิงมาเรียน: ${femalePresentCount} คน
+                            </span>
+                            <span class="bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm">
+                                ❌ ไม่มาเรียน: ${totalAbsent} คน (${totalStudents > 0 ? Math.round((totalAbsent/totalStudents)*100) : 0}%)
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('summaryReport').innerHTML = summaryHTML;
+            showPage('summary');
+        }
+
+        // กลับไปหน้าเช็กชื่อ
+        function goBackToAttendance() {
+            showPage('attendanceCheck');
+        }
+
+        // คัดลอกข้อความสรุป
+        function copySummaryText() {
+            const students = studentsData[currentClass] || [];
+            
+            // แยกนักเรียนตามเพศ
+            const maleStudents = students.filter(s => s.gender === 'male');
+            const femaleStudents = students.filter(s => s.gender === 'female');
+            
+            // นับจำนวนที่มาเรียนและขาดเรียน (ถ้าไม่เลือก ให้ถือว่ามาเรียน)
+            const malePresentCount = maleStudents.filter(s => attendance[s.id]?.status !== false).length;
+            const maleAbsentCount = maleStudents.filter(s => attendance[s.id]?.status === false).length;
+            const femalePresentCount = femaleStudents.filter(s => attendance[s.id]?.status !== false).length;
+            const femaleAbsentCount = femaleStudents.filter(s => attendance[s.id]?.status === false).length;
+            
+            // รายชื่อที่ขาดแยกตามเหตุผล
+            const maleAbsentList = maleStudents.filter(s => attendance[s.id]?.status === false);
+            const femaleAbsentList = femaleStudents.filter(s => attendance[s.id]?.status === false);
+            
+            // แยกตามเหตุผล
+            const maleAbsentByReason = {
+                'ลา': maleAbsentList.filter(s => attendance[s.id]?.reason === 'ลา'),
+                'ป่วย': maleAbsentList.filter(s => attendance[s.id]?.reason === 'ป่วย'),
+                'ขาด': maleAbsentList.filter(s => !attendance[s.id]?.reason || attendance[s.id]?.reason === 'ขาด')
+            };
+            
+            const femaleAbsentByReason = {
+                'ลา': femaleAbsentList.filter(s => attendance[s.id]?.reason === 'ลา'),
+                'ป่วย': femaleAbsentList.filter(s => attendance[s.id]?.reason === 'ป่วย'),
+                'ขาด': femaleAbsentList.filter(s => !attendance[s.id]?.reason || attendance[s.id]?.reason === 'ขาด')
+            };
+            
+            // สรุปรวม
+            const totalStudents = students.length;
+            const totalPresent = malePresentCount + femalePresentCount;
+            const totalAbsent = maleAbsentCount + femaleAbsentCount;
+            
+            // วันที่
+            const today = new Date();
+            const dateString = today.toLocaleDateString('th-TH', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                weekday: 'long'
+            });
+            
+            // สร้างข้อความสรุป
+            let summaryText = `สรุปผลการเข้าเรียน\n`;
+            summaryText += `ชั้น ${currentClass}\n`;
+            summaryText += `วันที่: ${dateString}\n\n`;
+            
+            summaryText += `นักเรียนทั้งหมด ${totalStudents} คน\n\n`;
+            
+            summaryText += `นักเรียนชาย:\n`;
+            summaryText += `- จำนวนทั้งหมด ${maleStudents.length} คน\n`;
+            summaryText += `- มาเรียน ${malePresentCount} คน\n`;
+            summaryText += `- ไม่มาเรียน ${maleAbsentCount} คน\n`;
+            if (maleAbsentCount > 0) {
+                if (maleAbsentByReason['ลา'].length > 0) {
+                    summaryText += `  - ลา: ${maleAbsentByReason['ลา'].map(s => s.name).join(', ')}\n`;
+                }
+                if (maleAbsentByReason['ป่วย'].length > 0) {
+                    summaryText += `  - ป่วย: ${maleAbsentByReason['ป่วย'].map(s => s.name).join(', ')}\n`;
+                }
+                if (maleAbsentByReason['ขาด'].length > 0) {
+                    summaryText += `  - ขาด: ${maleAbsentByReason['ขาด'].map(s => s.name).join(', ')}\n`;
+                }
+            }
+            summaryText += `\n`;
+            
+            summaryText += `นักเรียนหญิง:\n`;
+            summaryText += `- จำนวนทั้งหมด ${femaleStudents.length} คน\n`;
+            summaryText += `- มาเรียน ${femalePresentCount} คน\n`;
+            summaryText += `- ไม่มาเรียน ${femaleAbsentCount} คน\n`;
+            if (femaleAbsentCount > 0) {
+                if (femaleAbsentByReason['ลา'].length > 0) {
+                    summaryText += `  - ลา: ${femaleAbsentByReason['ลา'].map(s => s.name).join(', ')}\n`;
+                }
+                if (femaleAbsentByReason['ป่วย'].length > 0) {
+                    summaryText += `  - ป่วย: ${femaleAbsentByReason['ป่วย'].map(s => s.name).join(', ')}\n`;
+                }
+                if (femaleAbsentByReason['ขาด'].length > 0) {
+                    summaryText += `  - ขาด: ${femaleAbsentByReason['ขาด'].map(s => s.name).join(', ')}\n`;
+                }
+            }
+            summaryText += `\n`;
+            
+            summaryText += `สรุป:\n`;
+            summaryText += `ชั้น ${currentClass}\n`;
+            summaryText += `ป่วย ${(maleAbsentByReason['ป่วย'].length + femaleAbsentByReason['ป่วย'].length)} คน ขาด ${(maleAbsentByReason['ขาด'].length + femaleAbsentByReason['ขาด'].length)} คน ลา ${(maleAbsentByReason['ลา'].length + femaleAbsentByReason['ลา'].length)} คน\n`;
+            summaryText += `รวมไม่มาเรียน ${totalAbsent} คน\n`;
+            summaryText += `ชายมาเรียน ${malePresentCount} คน หญิงมาเรียน ${femalePresentCount} คน\n`;
+            summaryText += `รวมมาเรียน ${totalPresent} คน\n`;
+            summaryText += `อัตราการเข้าเรียน: ${totalStudents > 0 ? Math.round((totalPresent/totalStudents)*100) : 0}%`;
+            
+            // คัดลอกไปยัง clipboard
+            navigator.clipboard.writeText(summaryText).then(function() {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'คัดลอกสำเร็จ!',
+                    text: 'คัดลอกข้อความสรุปเรียบร้อยแล้ว',
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+            }).catch(function(err) {
+                // ถ้าไม่สามารถใช้ clipboard API ได้
+                const textArea = document.createElement('textarea');
+                textArea.value = summaryText;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                
+                Swal.fire({
+                    icon: 'success',
+                    title: 'คัดลอกสำเร็จ!',
+                    text: 'คัดลอกข้อความสรุปเรียบร้อยแล้ว',
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+            });
+        }
+
+        // เริ่มต้นแอปพลิเคชัน
+        document.addEventListener('DOMContentLoaded', function() {
+            showClassSelection();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97853ccde2ffa1ae',t:'MTc1NjczNDYzNS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
